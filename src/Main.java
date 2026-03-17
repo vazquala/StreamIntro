@@ -48,7 +48,7 @@ static List<Integer> highScores = List.of(
 static List<Enemy> getAliveEnemies() {
     return enemies.stream()
             .filter(Enemy::alive)
-            .toList();
+            .collect(Collectors.toList());
 };
 
 /**
@@ -57,8 +57,7 @@ static List<Enemy> getAliveEnemies() {
 static List<Enemy> getAliveFlyers() {
     return enemies.stream()
             .filter(Enemy::alive)
-            .filter(e -> e.type()
-            .equals("flying"))
+            .filter(e -> e.type().equals("flying"))
             .toList();
 };
 
@@ -68,7 +67,7 @@ static List<Enemy> getAliveFlyers() {
 static List<Coin> getUncollectedGoldCoins() {
     return coins.stream()
             .filter(c -> !c.collected())
-            .filter((c -> c.value() == 50))
+            .filter((c -> c.value() >= 50))
             .toList();
 }
 
@@ -101,9 +100,9 @@ static List<Integer> getDoubledHp() {
  */
 static List<String> getSortedPlatformIds() {
     return platforms.stream()
+            .sorted((p1, p2) -> p1.id().compareTo(p2.id()))
             .map(Platform::id)
-            .sorted()
-            .collect(Collectors.toList());
+            .toList();
 }
 
 // ─────────────────────────────────────────────
@@ -125,8 +124,8 @@ static long countUncollectedCoins() {
  *     Hint: Use filter(), map() to name, findFirst(), orElse()
  */
 static String firstToughEnemy() {
-    return enemies.stream().filter(Enemy::alive)
-            .filter(e -> e.hp() > 70)
+    return enemies.stream()
+            .filter(e -> e.alive() && e.hp() > 70)
             .map(Enemy::name)
             .findFirst()
             .orElse("none");
@@ -137,8 +136,7 @@ static String firstToughEnemy() {
  */
 static boolean hasCeilingEnemy() {
     return enemies.stream()
-            .anyMatch(e -> e.type()
-            .equals("ceiling"));
+            .anyMatch(e -> e.type().equals("ceiling"));
 }
 
 // ─────────────────────────────────────────────
@@ -152,7 +150,7 @@ static boolean hasCeilingEnemy() {
 static List<Integer> topThreeScores() {
     return highScores.stream()
             .distinct()
-            .sorted((a, b) -> b - a)
+            .sorted(Integer::compareTo)
             .limit(3)
             .toList();
 }
@@ -165,8 +163,8 @@ static List<Integer> topThreeScores() {
 static String aliveEnemyNamesCsv() {
     return enemies.stream()
             .filter(Enemy::alive)
+            .sorted((e1, e2) -> e1.name().compareTo(e2.name()))
             .map(Enemy::name)
-            .sorted()
             .collect(Collectors.joining(", "));
 }
 
@@ -176,8 +174,8 @@ static String aliveEnemyNamesCsv() {
  */
 static List<String> widePlatformIds() {
     return platforms.stream()
-            .sorted((a, b) -> Float.compare(a.width(), b.width()))
             .filter(p -> p.width() >= 100)
+            .sorted((a, b) -> Float.compare(a.width(), b.width()))
             .map(Platform::id)
             .toList();
 }
